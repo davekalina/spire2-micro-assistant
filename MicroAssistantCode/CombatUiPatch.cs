@@ -1,3 +1,4 @@
+using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
@@ -61,16 +62,37 @@ internal static class CombatUiPatch
 /// The moment a card is taken up for play — mouse drag or controller select, both
 /// funnel through this one private method — nothing observable fires: the hover
 /// tracker's model does not change and no combat state moves. This postfix is what
-/// flips the hand strip into projected counts right away. The end of the play needs
-/// no patch; deselection raises HoverChanged.
+/// flips the hand strip and the pending-Block shield into projected values right
+/// away. Flipping back on cancel hangs off the play's own Finished signal: the
+/// HoverChanged that deselection raises comes before the card is back in hand, and
+/// none follows if the card kept its focus. A play that goes through needs nothing;
+/// the card leaving the hand moves combat state.
 /// </summary>
 [HarmonyPatch(typeof(NPlayerHand))]
 internal static class CardPlayStartPatch
 {
     [HarmonyPostfix]
     [HarmonyPatch("StartCardPlay")]
-    private static void AfterStartCardPlay() =>
+    private static void AfterStartCardPlay(NPlayerHand __instance)
+    {
         Guard.Run("Projecting badges as a card enters play", CombatUiPatch.SyncViews);
+        Guard.Run("Watching for the card play's cancel", () =>
+        {
+            if (__instance.Get("_currentCardPlay").As<GodotObject>() is NCardPlay play &&
+                GodotObject.IsInstanceValid(play))
+                play.Connect("Finished", Callable.From<bool>(OnCardPlayFinished));
+        });
+    }
+
+    /// <summary>Deferred, so the cancelled card is back in the hand by then.</summary>
+    private static void OnCardPlayFinished(bool success)
+    {
+        if (!success)
+            Callable.From(SyncAfterCancel).CallDeferred();
+    }
+
+    private static void SyncAfterCancel() =>
+        Guard.Run("Restoring badges after a cancelled card play", CombatUiPatch.SyncViews);
 }
 
 /// <summary>

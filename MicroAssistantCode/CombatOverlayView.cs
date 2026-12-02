@@ -515,18 +515,18 @@ internal sealed class CombatOverlayView : IDisposable
 
     /// <summary>
     /// The pending-Block shield: what ending the turn now would add to the player's
-    /// Block, as "+N" beside the native Block shield — and, while a hand card is
-    /// focused or held for play, the Block that playing it sets off first. Only
-    /// during the player's own play phase; once End Turn is pressed the real Block
-    /// is arriving. Parented to the player's health bar, so it rides the creature
-    /// and hides with the bar.
+    /// Block, as "+N" beside the native Block shield — and, only while a hand card
+    /// is held for play, the Block that playing it sets off first. Merely focusing
+    /// a card changes nothing here. Only during the player's own play phase; once
+    /// End Turn is pressed the real Block is arriving. Parented to the player's
+    /// health bar, so it rides the creature and hides with the bar.
     /// </summary>
     private void RefreshPendingBlock()
     {
         var amount = ViewOptions.ShowPendingBlock && _player != null &&
             CombatManager.Instance.IsInProgress && !ShouldStandDown() &&
             _player.PlayerCombatState?.Phase == PlayerTurnPhase.Play
-                ? CountingTracker.PendingBlock(_player, ActiveCard())
+                ? CountingTracker.PendingBlock(_player, HeldCard())
                 : 0;
         var healthBar = amount > 0 ? PlayerHealthBar() : null;
         var native = healthBar?.GetNodeOrNull<Control>("%BlockContainer");
@@ -757,16 +757,17 @@ internal sealed class CombatOverlayView : IDisposable
     }
 
     /// <summary>
-    /// The hand card the pending shield previews: the one held for play, else the
-    /// focused one — only while it can actually be played, so hovering a Wound or
-    /// an unaffordable card does not promise Block. Null when the display stands down.
+    /// The hand card the pending shield previews: the one held for play, never one
+    /// that is only hovered or controller-focused — the shield would then not say
+    /// whether it reads the turn as it is or as it would be. Only while it can
+    /// actually be played, so dragging a Wound or an unaffordable card does not
+    /// promise Block. Null when the display stands down.
     /// </summary>
-    private static CardModel? ActiveCard()
+    private static CardModel? HeldCard()
     {
         if (!CombatManager.Instance.IsInProgress || ShouldStandDown())
             return null;
-        var holder = InPlayHolder() ?? NPlayerHand.Instance?.FocusedHolder;
-        var card = holder != null && GodotObject.IsInstanceValid(holder) ? holder.CardModel : null;
+        var card = InPlayHolder()?.CardModel;
         return card != null && card.CanPlay() ? card : null;
     }
 
@@ -983,7 +984,9 @@ internal sealed class CombatOverlayView : IDisposable
 
     /// <summary>
     /// The holder of the card play in progress, if any. It is reparented onto the
-    /// hand node for the duration of the play and freed or returned afterwards.
+    /// hand node for the duration of the play and freed or returned afterwards. A
+    /// cancelled play's object outlives the cancel until the end of the frame, so a
+    /// holder already back among the hand's cards is no longer in play.
     /// </summary>
     private static NHandCardHolder? InPlayHolder()
     {
@@ -994,7 +997,7 @@ internal sealed class CombatOverlayView : IDisposable
         if (hand.Get("_currentCardPlay").As<GodotObject>() is NCardPlay play &&
             GodotObject.IsInstanceValid(play) &&
             GodotObject.IsInstanceValid(play.Holder))
-            return play.Holder;
+            return play.Holder.GetParent() == hand ? play.Holder : null;
         // Fallback: the in-play holder is the one parented directly to the hand.
         foreach (var child in hand.GetChildren())
             if (child is NHandCardHolder holder)

@@ -711,7 +711,7 @@ internal static class CountingTracker
     /// Cloak Clasp, Plating, Feel No Pain on Ethereal cards) plus each Frost orb's
     /// end-of-turn passive, as many times as it will trigger.
     ///
-    /// With <paramref name="card" /> — focused or held for play — it previews
+    /// With <paramref name="card" /> — the one held for play — it previews
     /// playing that card first: the Block the play itself sets off (Child of the
     /// Stars, Pillar of Creation, Feel No Pain, Afterimage, Rage, Danse Macabre,
     /// Spirit of Ash, Shroud, and the tracked relics that pay Block), then the

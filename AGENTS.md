@@ -36,9 +36,10 @@ is about to do, on three surfaces during combat:
   on the Ethereal cards that will exhaust — plus every Frost orb passive, each
   gain passed through `Hook.ModifyBlock` as the card previews do). Orichalcum
   drops out the moment any Block is up, because it checks Block in its
-  very-early turn-end hook, before any other source grants. While a playable
-  hand card is focused or held for play, the shield previews playing it first:
-  each entry's `PlayBlock` (the Block-on-play powers below, plus Ornamental Fan
+  very-early turn-end hook, before any other source grants. Hovering or
+  controller-focusing a card never changes the shield. Only while a playable hand
+  card is held for play (picked up with the mouse, or A on the controller) does it
+  preview playing that card first: each entry's `PlayBlock` (the Block-on-play powers below, plus Ornamental Fan
   and Tuning Fork when primed, Galactic Dust when the card's Stars reach its
   next ten, Permafrost while armed, Intimidating Helmet) is
   added, and the end-of-turn sources read the turn as it will stand afterwards
@@ -133,7 +134,8 @@ The layering that must not regress silently:
   and history changes). No polling, no per-frame work.
 - The Harmony patches are `NCombatUi._Ready`/`_ExitTree` in `CombatUiPatch` and a
   postfix on the private `NPlayerHand.StartCardPlay` (the one transition no game
-  event covers: hover→play raises no HoverChanged and moves no combat state);
+  event covers: hover→play raises no HoverChanged and moves no combat state; it
+  also connects the play's `Finished` signal, which resyncs after a cancel);
   every game→mod boundary is wrapped in `Guard`. The private reads are Godot
   properties: the hand's `_currentCardPlay` (with a child-scan fallback) for the
   follow-the-played-card behavior, and the health bar's `_originalBlockPosition`
@@ -220,10 +222,11 @@ Any directional change must be applied across all of these:
 - the pending-Block shield (zero Block, Block up cancelling Orichalcum, Cloak
   Clasp moving with hand size, Frost orbs with Focus and Gold-Plated Cables,
   Ethereal cards under Feel No Pain, gone once End Turn is pressed and on enemy
-  turns; hovering, controller-focusing, and holding a card adds its play Block —
-  Pillar of Creation on a Shiv card, Child of the Stars on a star cost — and a
-  block card or an attack drops Orichalcum or Ripple Basin; an unplayable card
-  previews nothing);
+  turns; hovering or controller-focusing a card changes nothing; holding one
+  for play adds its play Block — Pillar of Creation on a Shiv card, Child of the
+  Stars on a star cost — and a block card or an attack drops Orichalcum or Ripple
+  Basin; cancelling, with mouse or controller, restores the number at once; an
+  unplayable card previews nothing);
 - the card readout and the setup bar (`Readout`, built to the "Micro Assistant
   Final" Claude Design spec: the slate plate, SETUP label, count offsets, Block
   counts in #8CD9EC, the negated icon under the loss-red slash). Bands are sized
