@@ -213,9 +213,9 @@ Any directional change must be applied across all of these:
   amounts, which keep their number. BREAKS shows while the play will cancel a
   payoff (`CostsPayoff`: Pocketwatch over its limit, Art of War or Ripple Basin
   on an attack, Pael's Tears on the last energy, Pael's Eye on any card,
-  Orichalcum on Block) — each icon under the slash; spent allowances and
-  first-X sources that merely give the play nothing are not breaks. Either
-  shows alone when the other is empty;
+  Orichalcum on Block, the card's own or a source's such as Bone Flute) — each
+  icon under the slash; spent allowances and first-X sources that merely give the
+  play nothing are not breaks. Either shows alone when the other is empty;
 - the setup bar in both placements: centered, stacking with the top panel (both
   on, either alone, at every slider scale); top left, under one, two, and three
   relic rows, following the bar as a relic is gained mid-combat, and below the

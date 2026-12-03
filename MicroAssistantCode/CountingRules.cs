@@ -159,11 +159,12 @@ public static class CountingRules
 
     /// <summary>
     /// Orichalcum: gaining block is the argument against it, but only while it
-    /// still has a payoff to lose — with block already up, a block card costs
-    /// nothing further. The End Turn verdict is simply whether block is zero.
+    /// still has a payoff to lose — with block already up, more block costs
+    /// nothing further. The block may be the card's own or a source's (Bone Flute).
+    /// The End Turn verdict is simply whether block is zero.
     /// </summary>
-    public static CardPlayEffect OrichalcumPlay(bool cardGainsBlock, bool payoffIntact) =>
-        cardGainsBlock && payoffIntact ? CardPlayEffect.Breaks : CardPlayEffect.None;
+    public static CardPlayEffect OrichalcumPlay(bool playGainsBlock, bool payoffIntact) =>
+        playGainsBlock && payoffIntact ? CardPlayEffect.Breaks : CardPlayEffect.None;
 
     /// <param name="blockComing">
     /// The pending-Block preview's card play brings Block of its own, which is up

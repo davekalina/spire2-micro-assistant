@@ -735,17 +735,8 @@ internal static class CountingTracker
     {
         if (player.Creature.CombatState == null)
             return 0;
-        var gains = new List<BlockGain>();
-        if (card != null)
-        {
-            foreach (var (relic, semantics) in TrackedRelicPairs(player))
-                if (semantics.PlayBlock?.Invoke(relic, card) is { Any: true } gain)
-                    gains.Add(gain);
-            foreach (var (power, semantics) in TrackedPowerPairs(player))
-                if (semantics.PlayBlock?.Invoke(power, player, card) is { Any: true } gain)
-                    gains.Add(gain);
-        }
-        var ahead = card != null ? new PlayAhead(card, card.GainsBlock || gains.Count > 0) : null;
+        var gains = card != null ? PlayGains(player, card) : [];
+        var ahead = card != null ? new PlayAhead(card, PlayBringsBlock(player, card)) : null;
         foreach (var (relic, semantics) in TrackedRelicPairs(player))
             if (semantics.PendingBlock?.Invoke(relic, ahead) is > 0 and var amount)
                 gains.Add(new BlockGain(amount, 1));
@@ -761,6 +752,27 @@ internal static class CountingTracker
                     orb.PassiveVal, Hook.ModifyOrbPassiveTriggerCount(state, orb, 1, out _)));
         return gains.Sum(gain => ModifiedBlock(player, gain));
     }
+
+    /// <summary>The Block gains that playing a card sets off in the tracked sources.</summary>
+    private static List<BlockGain> PlayGains(Player player, CardModel card)
+    {
+        var gains = new List<BlockGain>();
+        foreach (var (relic, semantics) in TrackedRelicPairs(player))
+            if (semantics.PlayBlock?.Invoke(relic, card) is { Any: true } gain)
+                gains.Add(gain);
+        foreach (var (power, semantics) in TrackedPowerPairs(player))
+            if (semantics.PlayBlock?.Invoke(power, player, card) is { Any: true } gain)
+                gains.Add(gain);
+        return gains;
+    }
+
+    /// <summary>
+    /// Whether a play leaves Block up, which is what cancels Orichalcum: the card's
+    /// own, or any that a tracked source grants for it (Bone Flute, Afterimage, ...).
+    /// The card badge, the BREAKS banner, and the pending shield all ask here.
+    /// </summary>
+    private static bool PlayBringsBlock(Player player, CardModel card) =>
+        card.GainsBlock || PlayGains(player, card).Any(gain => ModifiedBlock(player, gain) > 0);
 
     /// <summary>A gain's Block after Hook.ModifyBlock, once per CreatureCmd.GainBlock.</summary>
     private static int ModifiedBlock(Player player, BlockGain gain)
@@ -836,7 +848,8 @@ internal static class CountingTracker
     private static RelicSemantics OrichalcumEntry() => new(
         BreakCostsPayoff: true,
         PlayEffect: (relic, card) => CountingRules.OrichalcumPlay(
-            card.GainsBlock, payoffIntact: relic.Owner.Creature.Block == 0),
+            PlayBringsBlock(relic.Owner, card),
+            payoffIntact: relic.Owner.Creature.Block == 0),
         EndTurn: relic => CountingRules.OrichalcumEndTurn(relic.Owner.Creature.Block),
         CountText: relic => IntVar(relic, "Block").ToString(),
         Primed: _ => false,
