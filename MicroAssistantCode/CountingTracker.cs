@@ -437,6 +437,18 @@ internal static class CountingTracker
             PlayBlock: (relic, card) => HelmetPays(relic, card)
                 ? new BlockGain(IntVar(relic, "Block"), 1)
                 : default),
+
+        // Bone Flute grants Block whenever Osty attacks: once per attack command,
+        // however many hits or targets it has, and every Osty card makes just one.
+        [typeof(BoneFlute)] = new(
+            PlayEffect: (_, card) => CountingRules.TickerPlay(OstyAttacks(card)),
+            EndTurn: _ => EndTurnState.Hidden,
+            CountText: _ => null,
+            Primed: _ => false,
+            EndTurnTip: (_, _) => null,
+            PlayBlock: (relic, card) => OstyAttacks(card)
+                ? new BlockGain(IntVar(relic, "Block"), 1)
+                : default),
     };
 
     private static readonly Dictionary<Type, PowerSemantics> Powers = new()
@@ -916,6 +928,13 @@ internal static class CountingTracker
     /// <summary>Intimidating Helmet pays on 2+ energy actually spent (cardPlay.Resources).</summary>
     private static bool HelmetPays(RelicModel relic, CardModel card) =>
         card.EnergyCost.GetAmountToSpend() >= relic.DynamicVars.Energy.IntValue;
+
+    /// <summary>
+    /// Whether playing a card makes Osty attack. The tag marks exactly the cards that
+    /// attack through Osty, and each of them skips the attack while Osty is missing.
+    /// </summary>
+    private static bool OstyAttacks(CardModel card) =>
+        card.Tags.Contains(CardTag.OstyAttack) && card.Owner.IsOstyAlive;
 
     /// <summary>
     /// The Ethereal cards that will exhaust when the turn ends, as CombatManager's

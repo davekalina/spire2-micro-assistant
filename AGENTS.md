@@ -41,7 +41,7 @@ is about to do, on three surfaces during combat:
   card is held for play (picked up with the mouse, or A on the controller) does it
   preview playing that card first: each entry's `PlayBlock` (the Block-on-play powers below, plus Ornamental Fan
   and Tuning Fork when primed, Galactic Dust when the card's Stars reach its
-  next ten, Permafrost while armed, Intimidating Helmet) is
+  next ten, Permafrost while armed, Intimidating Helmet, Bone Flute) is
   added, and the end-of-turn sources read the turn as it will stand afterwards
   — the card gone from the hand (Cloak Clasp, Ethereal), an attack losing Ripple
   Basin, any Block it brings cancelling Orichalcum. The card's own printed Block
@@ -56,9 +56,10 @@ Art of War, Ripple Basin, Pael's Tears, Pael's Eye, Rainbow Ring, Happy Flower, 
 Flower, Pollinous Core, Stone Calendar, Music Box, Vambrace, Permafrost, Pael's
 Legion, Orichalcum, Fake Orichalcum, Joss Paper (Exhaust cards advance it;
 Ethereal cards carry the badge as a reminder without advancing or projecting),
-and three contextual reminders — Cloak Clasp (End Turn badge carrying the block
+and four contextual reminders — Cloak Clasp (End Turn badge carrying the block
 it is about to grant), Paper Phrog (attacks while any enemy is Vulnerable),
-Intimidating Helmet (cards currently costing 2+ energy);
+Intimidating Helmet (cards currently costing 2+ energy), Bone Flute (cards tagged
+`OstyAttack` while Osty is alive; pays once per play, whatever the hit count);
 powers — Echo Form, Void Form, Nostalgia,
 Unmovable, Lethality, Phantom Blades, Juggling, Pale Blue Dot, Panache,
 Plating (End Turn badge carrying the Block about to be granted), and the
